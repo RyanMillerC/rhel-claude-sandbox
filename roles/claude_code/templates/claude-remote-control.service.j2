@@ -4,10 +4,13 @@ Description=Claude Code Remote Control, so the Claude app can reach this machine
 [Service]
 # always, not on-failure: before the first sign-in it exits, and retrying lets
 # it connect by itself once you have signed in.
-WorkingDirectory=%h/workspace
+User={{ bootstrap_user }}
+Group={{ bootstrap_user }}
+WorkingDirectory=/home/{{ bootstrap_user }}/workspace
+Environment=HOME=/home/{{ bootstrap_user }}
 ExecStart=/usr/local/bin/claude remote-control
 Restart=always
 RestartSec=30
 
 [Install]
-WantedBy=default.target
+WantedBy=multi-user.target

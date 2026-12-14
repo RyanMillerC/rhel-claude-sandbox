@@ -24,6 +24,7 @@ help:
 	@echo "make sandbox-delete   - Tear down the ai-sandbox VM and its VHDs"
 	@echo "make sandbox-wait     - Block until the ai-sandbox node answers SSH"
 	@echo "make configure        - Host Prep + Claude Code setup on the ai-sandbox node (idempotent)"
+	@echo "make status           - Check the Remote Control service on the ai-sandbox node"
 	@echo "make vault-edit       - Edit the encrypted Ansible Vault file"
 	@echo
 	@echo "========================================================================================="
@@ -65,6 +66,12 @@ sandbox-wait:
 .PHONY: configure
 configure: sandbox-wait
 	${WITH_CLAUDE_KEY} ansible-playbook playbooks/configure.yml --vault-password-file ${VAULT_PASS_FILE} -e @${VAULT_FILE}
+
+# Query the claude-remote-control system service. A plain system unit, so no
+# login session/linger/XDG_RUNTIME_DIR is needed to check or manage it.
+.PHONY: status
+status:
+	${WITH_CLAUDE_KEY} ansible ai_sandbox -m ansible.builtin.systemd_service -a "name=claude-remote-control.service"
 
 # Decrypt the Ansible Vault file into $EDITOR and re-encrypt it on save
 .PHONY: vault-edit

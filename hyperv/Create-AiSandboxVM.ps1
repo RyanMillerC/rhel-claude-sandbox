@@ -8,7 +8,7 @@ vSwitch with no VLAN tag, fixed static MAC (see $Mac below) so the UniFi
 DHCP reservation survives delete/recreate cycles.
 
 The VM gets the RHEL 10.2 ISO as its boot DVD, plus a second small virtual
-disk labeled OEMDRV containing lime.taco.moe.ks. Anaconda
+disk labeled OEMDRV containing claude.taco.moe.ks. Anaconda
 auto-detects any attached volume labeled OEMDRV with /ks.cfg at its root
 and uses it - no kernel boot args, no network, no manual console step.
 
@@ -16,7 +16,7 @@ Errors if the VM already exists - run Delete-AiSandboxVM.ps1 first to tear
 down before recreating.
 
 Edit the variables below, then run: .\Create-AiSandboxVM.ps1
-Expects lime.taco.moe.ks sitting next to this script (same dir) -
+Expects claude.taco.moe.ks sitting next to this script (same dir) -
 copied there by `make sandbox-create`.
 #>
 
@@ -28,7 +28,7 @@ $SwitchName   = 'Lab'
 $DiskSizeGB   = 100
 $KickstartDir = $PSScriptRoot
 
-$Name = "lime.taco.moe"
+$Name = "claude.taco.moe"
 
 # Fixed MAC (Hyper-V's own OUI), so the UniFi DHCP reservation survives
 # delete/recreate cycles instead of needing to be redone every time.

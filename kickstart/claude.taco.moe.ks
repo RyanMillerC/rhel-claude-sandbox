@@ -1,5 +1,5 @@
 #version=RHEL10
-# Kickstart for lime.taco.moe - minimum config only.
+# Kickstart for claude.taco.moe - minimum config only.
 # Scope: disk layout + whatever is needed for Ansible to get SSH + sudo access.
 # Everything else (chrony, subscription, Node.js, Claude Code) is Ansible's
 # job - see roles/host_prep and roles/claude_code.
@@ -21,7 +21,7 @@ bootloader --timeout=1
 # Network - DHCP. The node's fixed address comes from a UniFi DHCP
 # reservation keyed to its static MAC, outside the normal DHCP pool - not a
 # static config here.
-network --device=eth0 --bootproto=dhcp --hostname=lime.taco.moe --activate --onboot=yes
+network --device=eth0 --bootproto=dhcp --hostname=claude.taco.moe --activate --onboot=yes
 
 timezone UTC --utc
 

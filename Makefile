@@ -31,17 +31,17 @@ help:
 # The kickstart with claude's public key filled in from the vault. Rebuilt when
 # the template or the vault changes.
 .DELETE_ON_ERROR:
-build/lime.taco.moe.ks: kickstart/lime.taco.moe.ks kickstart/render.sh ${VAULT_FILE}
+build/claude.taco.moe.ks: kickstart/claude.taco.moe.ks kickstart/render.sh ${VAULT_FILE}
 	mkdir -p build
-	kickstart/render.sh kickstart/lime.taco.moe.ks ${VAULT_FILE} ${VAULT_PASS_FILE} > $@
+	kickstart/render.sh kickstart/claude.taco.moe.ks ${VAULT_FILE} ${VAULT_PASS_FILE} > $@
 
 # Create and start the ai-sandbox VM on HOST, then block until it answers
 # SSH - a VM existing isn't the same as Ansible being able to reach it yet
 # (kickstart install + reboot takes a few minutes).
 .PHONY: sandbox-create
-sandbox-create: build/lime.taco.moe.ks
+sandbox-create: build/claude.taco.moe.ks
 	${SSH} "powershell -NoProfile -Command \"New-Item -ItemType Directory -Force -Path '${REMOTE_TMP}' | Out-Null\""
-	scp -o RemoteCommand=none hyperv/Create-AiSandboxVM.ps1 build/lime.taco.moe.ks "${HOST}:${REMOTE_TMP}/"
+	scp -o RemoteCommand=none hyperv/Create-AiSandboxVM.ps1 build/claude.taco.moe.ks "${HOST}:${REMOTE_TMP}/"
 	${SSH} "powershell -NoProfile -Command \"& '${REMOTE_TMP}\\Create-AiSandboxVM.ps1'\""
 	${SSH} "powershell -NoProfile -Command \"Remove-Item -Recurse -Force '${REMOTE_TMP}' -ErrorAction SilentlyContinue\""
 	${MAKE} sandbox-wait

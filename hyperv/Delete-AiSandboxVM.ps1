@@ -14,7 +14,7 @@ $ErrorActionPreference = "Stop"
 
 $VhdRoot = 'V:\Hyper-V'
 
-$Name = "lime.taco.moe"
+$Name = "claude.taco.moe"
 
 $vm = Get-VM -Name $Name -ErrorAction SilentlyContinue
 if (-not $vm) {

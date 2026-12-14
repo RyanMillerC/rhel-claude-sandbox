@@ -16,7 +16,7 @@ laptop. Everything is rebuildable from code: this repo bootstraps the VM
 - SSH access to `beef.taco.moe`, the Hyper-V host (VM lifecycle only)
 - The public half of `claude_ssh_private_key` added to GitHub, with access to
   the private `claude-config` repo. `make configure` clones it with that key
-- Your SSH key in `kickstart/lime.taco.moe.ks` for `ryan` (your admin login).
+- Your SSH key in `kickstart/claude.taco.moe.ks` for `ryan` (your admin login).
   Ansible logs in as `claude` with `claude_ssh_private_key`, which `make` loads
   into a throwaway ssh-agent for each run. `make sandbox-create` derives its
   public half from the vault and writes it into the kickstart

@@ -4,6 +4,9 @@ REMOTE_TMP := C:\Users\Ryan\AppData\Local\Temp\ai-sandbox
 VAULT_PASS_FILE := ${HOME}/ansible/rhel-claude-sandbox.pw
 VAULT_FILE := ${HOME}/ansible/rhel-claude-sandbox.yml
 
+# Runs a command with claude's vault SSH key in a throwaway ssh-agent.
+WITH_CLAUDE_KEY := scripts/with-claude-key.sh ${VAULT_FILE} ${VAULT_PASS_FILE}
+
 .PHONY: help
 help:
 	@echo "=== VARIABLES ==========================================================================="
@@ -55,13 +58,13 @@ sandbox-delete:
 # long kickstart install + reboot takes.
 .PHONY: sandbox-wait
 sandbox-wait:
-	ansible ai_sandbox -m wait_for_connection -a "timeout=600" --vault-password-file ${VAULT_PASS_FILE}
+	${WITH_CLAUDE_KEY} ansible ai_sandbox -m wait_for_connection -a "timeout=600" --vault-password-file ${VAULT_PASS_FILE}
 
 # Host Prep + Claude Code setup, in sequence. Idempotent - safe to rerun
 # against a node fresh out of `sandbox-create` or an already-configured one.
 .PHONY: configure
 configure: sandbox-wait
-	ansible-playbook playbooks/configure.yml --vault-password-file ${VAULT_PASS_FILE} -e @${VAULT_FILE}
+	${WITH_CLAUDE_KEY} ansible-playbook playbooks/configure.yml --vault-password-file ${VAULT_PASS_FILE} -e @${VAULT_FILE}
 
 # Decrypt the Ansible Vault file into $EDITOR and re-encrypt it on save
 .PHONY: vault-edit

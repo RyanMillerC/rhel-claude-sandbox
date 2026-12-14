@@ -4,9 +4,9 @@
 # Everything else (chrony, subscription, Node.js, Claude Code) is Ansible's
 # job - see roles/host_prep and roles/claude_code.
 #
-# Static file, not templated - this is the only node in this repo. The
-# hostname and users below must match inventory/hosts.yml and
-# inventory/group_vars/ai_sandbox/vars.yml.
+# One placeholder (claude's public key) is filled in by kickstart/render.sh.
+# This is the only node in this repo. The hostname and users below must match
+# inventory/hosts.yml and inventory/group_vars/ai_sandbox/vars.yml.
 
 text
 lang en_US.UTF-8
@@ -34,8 +34,8 @@ rootpw --lock
 
 # claude (Ansible's login) is reached with its own key, not yours. ryan is your
 # admin login. Both: locked password, wheel for sudo.
-# TODO: replace the placeholder with the public half of claude_ssh_private_key,
-# rendered from the vault at sandbox-create. Until then claude cannot log in.
+# The placeholder is replaced with the public half of claude_ssh_private_key by
+# kickstart/render.sh at sandbox-create.
 user --name=claude --groups=wheel --lock
 sshkey --username=claude "CLAUDE_SSH_PUBLIC_KEY_PLACEHOLDER"
 user --name=ryan --groups=wheel --lock

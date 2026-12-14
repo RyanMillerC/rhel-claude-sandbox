@@ -18,7 +18,8 @@ laptop. Everything is rebuildable from code: this repo bootstraps the VM
   the private `claude-config` repo. `make configure` clones it with that key
 - Your SSH key in `kickstart/lime.taco.moe.ks` for `ryan` (your admin login).
   Ansible logs in as `claude` with `claude_ssh_private_key`: load it into your
-  SSH agent before the first `make configure`
+  SSH agent before the first `make configure`. `make sandbox-create` derives
+  its public half from the vault and writes it into the kickstart
 
 ## Usage
 
@@ -65,7 +66,8 @@ the new code, change the commit, and rerun.
 
 - `hyperv/` - PowerShell scripts run on `beef.taco.moe` to create/delete the
   VM
-- `kickstart/` - static RHEL kickstart file, delivered via OEMDRV
+- `kickstart/` - RHEL kickstart template and `render.sh`, which fills in
+  `claude`'s public key from the vault; the result is delivered via OEMDRV
 - `inventory/` - Ansible inventory, group/host vars, and the encrypted
   vault
 - `roles/`, `playbooks/` - Ansible: Host Prep, Claude Code setup

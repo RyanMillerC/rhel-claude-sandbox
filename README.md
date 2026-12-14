@@ -35,13 +35,28 @@ make vault-edit      # edit the Ansible Vault file
 idempotent - safe to rerun against a live VM.
 
 Remote Control (steer the sandbox's session from claude.ai/code or the Claude
-app) starts at boot from a systemd user service, `claude-remote-control`, which
-runs `claude remote-control` in `~/workspace` and restarts it 30 seconds after
-it exits.
-`make configure` enables it and turns on lingering for `claude`, so it comes
-back after a reboot with no login. Sign in to Claude once (`claude`); the
-service connects within 30 seconds. Logs: `journalctl --user -u
-claude-remote-control -f`.
+app) starts at boot from the systemd service `claude-remote-control`, which
+runs `claude remote-control` as `claude` in `~/workspace` and restarts it 30
+seconds after it exits. `make configure` enables it.
+
+It needs a one-time sign-in first; see [Manual steps](#manual-steps).
+Logs: `sudo journalctl -u claude-remote-control -f`.
+
+## Manual steps
+
+For a rebuild:
+
+1. Set up the vault, GitHub key and your SSH key (see Prerequisites).
+2. `make sandbox-delete` (if the VM exists), `make sandbox-create`, then
+   `make configure`.
+3. SSH in as `ryan`, then `sudo -iu claude` and `cd ~/workspace`.
+4. Run `claude`, sign in, and accept the workspace trust prompt.
+5. Run `claude remote-control`, answer `y` to "Enable Remote Control?", then
+   press Ctrl+C. The service connects within 30 seconds.
+6. Check that the machine shows up in the Claude app.
+
+Only `claude-config` is cloned for you. Clone any other repos into
+`~/workspace`, and copy over files that are not in git (such as `KUBECONFIG`).
 
 ## Claude config
 

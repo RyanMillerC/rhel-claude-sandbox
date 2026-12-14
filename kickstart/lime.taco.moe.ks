@@ -5,7 +5,7 @@
 # job - see roles/host_prep and roles/claude_code.
 #
 # Static file, not templated - this is the only node in this repo. The
-# hostname and bootstrap user below must match inventory/hosts.yml and
+# hostname and users below must match inventory/hosts.yml and
 # inventory/group_vars/ai_sandbox/vars.yml.
 
 text
@@ -32,7 +32,12 @@ selinux --enforcing
 # the only way in.
 rootpw --lock
 
-# Bootstrap user - SSH-key login only (locked password), wheel for sudo
+# claude (Ansible's login) is reached with its own key, not yours. ryan is your
+# admin login. Both: locked password, wheel for sudo.
+# TODO: replace the placeholder with the public half of claude_ssh_private_key,
+# rendered from the vault at sandbox-create. Until then claude cannot log in.
+user --name=claude --groups=wheel --lock
+sshkey --username=claude "CLAUDE_SSH_PUBLIC_KEY_PLACEHOLDER"
 user --name=ryan --groups=wheel --lock
 sshkey --username=ryan "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQC1uFSEio4vE367ne7R29g9InH4sqKTgvByJqbegQ2ZSzE7TiijH4pC3N8Zz6tR4DNPU7zRdNkcPwMpNByaqFQbu22YsYQYe01G2uQvMpc/PzroWlN0F/Xh7b69Fv1Thk/FlCFE2iMZ0yjSu7wxthrcCdj4w/SWB3/SC0fODoMEWy7Df7mjCXhGdMVfhHN1S+fPuBgo2UWFNmAmDrT1nct39bA71B+s9VrVj23Q076FiLthhj7rqtMJU9uGM04QHquK+syMMHlf0clSassw+snNEw5V2jI3f5/xRhLQEIfACRYUZTkRNFdXLCohHz1/iD0IY7OyK0q9uW+c62mZZV9/CIcGYVE2T9xlSIkYYfJ65pJWAQwNIU11bd6kwXVhIacM8rnJFt/meMdgnUDNCYDPDoiOKryVkIRsTbs150xhncUUHJoNekqV8yWjV8U6+2F1+P538ndZ63VXW6M12gu+LjDhF9qnoOPGeSc1t+oG8ilWR/RSOHfaJ8v2bwPmoOzcERD9dKsTr/U+UzULK+sEg/PMlH2aWQgNm3Bw6UOb3YQ5CW+7b61pzVmEANecufEg2YgVSp/HkAG0t7iCIX4ZeciOH23aC+AffBRKal+PTUGU2vX7v5nhHV2zGIHKO04E58NPdAaK+mkQF/HNbalqI7UJ3IxMfVTXCpFlQMsaTQ== ryan@taco.moe"
 
@@ -42,11 +47,11 @@ python3
 openssh-server
 %end
 
-# Passwordless sudo for the bootstrap user, so Ansible's `become` doesn't need
-# an interactive password.
+# Passwordless sudo, so Ansible's `become` doesn't need an interactive password.
 %post
+echo "claude ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/claude
 echo "ryan ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/ryan
-chmod 440 /etc/sudoers.d/ryan
+chmod 440 /etc/sudoers.d/claude /etc/sudoers.d/ryan
 %end
 
 reboot

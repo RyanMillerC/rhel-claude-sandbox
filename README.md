@@ -11,10 +11,14 @@ laptop. Everything is rebuildable from code: this repo bootstraps the VM
 - An Ansible Vault password at `~/ansible/rhel-claude-sandbox.pw` (or pass
   `VAULT_PASS_FILE=<path>` to `make`), protecting
   `~/ansible/rhel-claude-sandbox.yml` (or pass `VAULT_FILE=<path>`),
-  which holds `rhsm_username` and `rhsm_password`
+  which holds `rhsm_username`, `rhsm_password`, and `claude_ssh_private_key`
+  (an ed25519 private key for the `claude` user)
 - SSH access to `beef.taco.moe`, the Hyper-V host (VM lifecycle only)
-- An SSH agent holding a key that can read the private `claude-config` repo
-  (`ssh-add -l` to check). The agent is forwarded to the VM only while cloning
+- The public half of `claude_ssh_private_key` added to GitHub, with access to
+  the private `claude-config` repo. `make configure` clones it with that key
+- Your SSH key in `kickstart/lime.taco.moe.ks` for `ryan` (your admin login).
+  Ansible logs in as `claude` with `claude_ssh_private_key`: load it into your
+  SSH agent before the first `make configure`
 
 ## Usage
 
@@ -41,8 +45,9 @@ it again reattaches to the existing session instead of starting a new one.
 `make configure` clones it to `~/workspace/claude-config` and runs its
 `setup.sh`. The clone is never updated by reruns.
 
-To push changes from a rebuilt VM, generate a new SSH key on it, add the
-public key to GitHub, and remove the old VM's key.
+The `claude` user's vault key also lets it push to GitHub and log into other
+machines. To rotate it, replace it in the vault, update GitHub, and rerun
+`make configure`.
 
 ## SkillSpector
 

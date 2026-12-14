@@ -26,6 +26,33 @@
     group: "{{ bootstrap_user }}"
     mode: "0755"
 
+- name: Require the SSH private key from the vault
+  ansible.builtin.assert:
+    that: claude_ssh_private_key != "REPLACED_BY_ANSIBLE_VAULT"
+    fail_msg: "claude_ssh_private_key is missing from the vault file (make vault-edit)"
+  no_log: true
+
+- name: Create .ssh directory
+  become: false
+  ansible.builtin.file:
+    path: "/home/{{ bootstrap_user }}/.ssh"
+    state: directory
+    mode: "0700"
+
+- name: Install the SSH private key for logging into other machines
+  become: false
+  ansible.builtin.copy:
+    content: "{{ claude_ssh_private_key | trim }}\n"
+    dest: "/home/{{ bootstrap_user }}/.ssh/id_ed25519"
+    mode: "0600"
+  no_log: true
+
+- name: Derive the SSH public key
+  become: false
+  ansible.builtin.shell: ssh-keygen -y -f ~/.ssh/id_ed25519 > ~/.ssh/id_ed25519.pub
+  args:
+    creates: "/home/{{ bootstrap_user }}/.ssh/id_ed25519.pub"
+
 - name: Set the git identity
   become: false
   community.general.git_config:
@@ -45,14 +72,10 @@
     key: "github.com {{ github_ssh_host_key }}"
 
 - name: Clone claude-config
-  # Private repo holding CLAUDE.md, skills, and memory. A fresh VM has no
-  # GitHub key, so this borrows the one in the SSH agent on the machine
-  # running Ansible, for this task only. Connection sharing is off so an
-  # earlier connection without forwarding isn't reused. update: false so
+  # Private repo holding CLAUDE.md, skills, and memory. Uses the vault SSH key
+  # installed above, so its public half must be on GitHub. update: false so
   # reruns never touch local work.
   become: false
-  vars:
-    ansible_ssh_args: "-o ForwardAgent=yes -o ControlMaster=no -o ControlPath=none"
   ansible.builtin.git:
     repo: "{{ claude_config_repo }}"
     dest: "/home/{{ bootstrap_user }}/workspace/claude-config"

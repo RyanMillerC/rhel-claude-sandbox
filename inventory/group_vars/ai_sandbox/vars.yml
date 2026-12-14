@@ -1,4 +1,4 @@
-bootstrap_user: ryan
+bootstrap_user: claude
 ansible_user: "{{ bootstrap_user }}"
 
 # The sandbox node gets rebuilt from scratch on every sandbox-create, with a
@@ -10,6 +10,11 @@ ansible_ssh_common_args: "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev
 # carries the same names; extra vars take precedence over group_vars.
 rhsm_username: REPLACED_BY_ANSIBLE_VAULT
 rhsm_password: REPLACED_BY_ANSIBLE_VAULT
+
+# Private key bootstrap_user uses to log into other machines and GitHub. Held in
+# the vault; its public half must already be on GitHub, so the clone below works.
+# Ansible also logs in with it, so the kickstart authorizes its public half.
+claude_ssh_private_key: REPLACED_BY_ANSIBLE_VAULT
 
 # Unpinned - always installs the latest published release.
 claude_code_npm_package: "@anthropic-ai/claude-code"

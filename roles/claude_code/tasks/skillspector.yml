@@ -19,6 +19,19 @@
          | select('match', 'v[0-9]+[.][0-9]+[.][0-9]+$')
          | first }}
 
+- name: Install system Python packages the pip module needs
+  # python3-pip: so "/usr/bin/python3 -m venv" can bootstrap pip into the new
+  # virtualenv (RHEL strips ensurepip's wheels out of the base python3 package).
+  # python3-packaging: the pip module itself imports packaging.version on the
+  # interpreter Ansible runs it under (the system python3, not the venv being
+  # created) to compare installed vs. latest versions.
+  become: true
+  ansible.builtin.dnf:
+    name:
+      - python3-pip
+      - python3-packaging
+    state: present
+
 - name: Install uv in its own virtualenv
   ansible.builtin.pip:
     name: uv
